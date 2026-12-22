@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beber-agua-v1';
+const CACHE_NAME = 'beber-agua-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -32,6 +32,26 @@
       </div>
     </div>
 
+    <!-- Configuração inline do tamanho da garrafa em ml -->
+    <div class="bottle-size-control" aria-label="Tamanho da garrafa em ml">
+      <span class="bottle-size-label">Garrafa</span>
+      <div class="bottle-size-input-group">
+        <button type="button" id="decrease-ml-btn" class="ml-step-btn" aria-label="Diminuir 50 ml">−</button>
+        <input
+          type="number"
+          id="bottle-ml-input"
+          min="50"
+          max="5000"
+          step="10"
+          inputmode="numeric"
+          value="709"
+          aria-label="Volume da garrafa em mililitros"
+        />
+        <span class="ml-unit">ml</span>
+        <button type="button" id="increase-ml-btn" class="ml-step-btn" aria-label="Aumentar 50 ml">+</button>
+      </div>
+    </div>
+
     <!-- Progresso de Água (9 Segmentos) -->
     <div class="bottle-container">
       <div class="water-level" id="water-level">
@@ -81,7 +101,7 @@
     </div>
 
     <div class="controls">
-      <button id="add-btn" class="primary-btn glass-btn">Adicionar Garrafa</button>
+      <button id="add-btn" class="primary-btn glass-btn">Adicionar Garrafa (709 ml)</button>
       <button id="undo-btn" class="secondary-btn glass-btn">Desfazer</button>
     </div>
   </div>

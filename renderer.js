@@ -1,6 +1,9 @@
 // Constante do objetivo
 const TOTAL_BOTTLES = 9;
-const ML_PER_BOTTLE = 709; // 24oz = ~709ml
+const DEFAULT_ML_PER_BOTTLE = 709; // 24oz = ~709ml
+const MIN_BOTTLE_ML = 50;
+const MAX_BOTTLE_ML = 5000;
+const ML_STEP = 50;
 
 // Seleção de elementos do DOM
 const waterLevel = document.getElementById('water-level');
@@ -11,6 +14,9 @@ const undoBtn = document.getElementById('undo-btn');
 const stayTopToggle = document.getElementById('stay-top-toggle');
 const closeBtn = document.getElementById('close-btn');
 const bottleContainer = document.querySelector('.bottle-container');
+const bottleMlInput = document.getElementById('bottle-ml-input');
+const decreaseMlBtn = document.getElementById('decrease-ml-btn');
+const increaseMlBtn = document.getElementById('increase-ml-btn');
 
 // Period elements
 const countMorning = document.getElementById('count-morning');
@@ -18,6 +24,23 @@ const countAfternoon = document.getElementById('count-afternoon');
 const countNight = document.getElementById('count-night');
 
 let hydrationHistory = [];
+let bottleMl = DEFAULT_ML_PER_BOTTLE;
+
+function parseBottleMl(rawValue) {
+  const parsed = parseInt(String(rawValue).trim(), 10);
+  if (Number.isNaN(parsed)) return null;
+  return Math.min(MAX_BOTTLE_ML, Math.max(MIN_BOTTLE_ML, parsed));
+}
+
+function setBottleMl(newValue, syncInput = true) {
+  const clamped = Math.min(MAX_BOTTLE_ML, Math.max(MIN_BOTTLE_ML, newValue));
+  bottleMl = clamped;
+  if (syncInput && bottleMlInput) {
+    bottleMlInput.value = bottleMl;
+  }
+  saveData();
+  updateUI();
+}
 
 /**
  * Persistência de Dados (Local Storage)
@@ -33,6 +56,12 @@ function loadData() {
   document.body.classList.toggle('is-web', !isElectron);
 
   if (data) {
+    if (data.bottleMl !== undefined) {
+      const savedMl = parseBottleMl(data.bottleMl);
+      if (savedMl !== null) {
+        bottleMl = savedMl;
+      }
+    }
     if (data.stayOnTop !== undefined) {
       stayTopToggle.checked = data.stayOnTop;
       window.electronAPI?.toggleAlwaysOnTop?.(data.stayOnTop);
@@ -62,7 +91,11 @@ function loadData() {
     }
     saveData();
   }
-  
+
+  if (bottleMlInput) {
+    bottleMlInput.value = bottleMl;
+  }
+
   updateUI();
 }
 
@@ -71,7 +104,8 @@ function saveData() {
   const data = {
     date: today,
     history: hydrationHistory,
-    stayOnTop: stayTopToggle.checked
+    stayOnTop: stayTopToggle ? stayTopToggle.checked : false,
+    bottleMl
   };
   localStorage.setItem('hydrationDataV2', JSON.stringify(data));
 }
@@ -88,8 +122,11 @@ function updateUI() {
   
   // Atualiza campo de Garrafas e Litros
   bottleCountEl.innerText = currentBottles;
-  const totalLiters = (currentBottles * ML_PER_BOTTLE) / 1000;
+  const totalLiters = (currentBottles * bottleMl) / 1000;
   litersCountEl.innerText = totalLiters.toFixed(2);
+  if (addBtn) {
+    addBtn.innerText = `Adicionar Garrafa (${bottleMl} ml)`;
+  }
 
   // Excedeu 9 Garrafas = Golden Effect!
   if (currentBottles > TOTAL_BOTTLES) {
@@ -145,6 +182,42 @@ undoBtn.addEventListener('click', () => {
     updateUI();
   }
 });
+
+// Configuração do volume da garrafa em ml
+if (bottleMlInput) {
+  bottleMlInput.addEventListener('input', () => {
+    const parsed = parseInt(String(bottleMlInput.value).trim(), 10);
+    if (!Number.isNaN(parsed) && parsed >= MIN_BOTTLE_ML && parsed <= MAX_BOTTLE_ML) {
+      bottleMl = parsed;
+      saveData();
+      updateUI();
+    }
+  });
+
+  const normalizeBottleMlInput = () => {
+    const sanitized = parseBottleMl(bottleMlInput.value);
+    if (sanitized !== null) {
+      setBottleMl(sanitized, true);
+    } else {
+      bottleMlInput.value = bottleMl;
+    }
+  };
+
+  bottleMlInput.addEventListener('change', normalizeBottleMlInput);
+  bottleMlInput.addEventListener('blur', normalizeBottleMlInput);
+}
+
+if (decreaseMlBtn) {
+  decreaseMlBtn.addEventListener('click', () => {
+    setBottleMl(bottleMl - ML_STEP, true);
+  });
+}
+
+if (increaseMlBtn) {
+  increaseMlBtn.addEventListener('click', () => {
+    setBottleMl(bottleMl + ML_STEP, true);
+  });
+}
 
 // Switch de Stay on Top
 if (stayTopToggle) {

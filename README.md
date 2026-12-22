@@ -17,6 +17,7 @@
 
 ## ✨ Recursos
 
+- 🧴 **Volume da Garrafa Configurável**: Ajuste a quantidade em `ml` da sua garrafa diretamente na tela principal, com recálculo automático em litros e persistência local.
 - ⏱️ **Intervalos Configuráveis**: Defina de quanto em quanto tempo deseja receber os alertas.
 - 🔔 **Notificações do Navegador**: Alertas visuais e sonoros nativos na área de trabalho.
 - 📱 **Modo Offline & Instalável (PWA)**: Funciona 100% offline e pode ser instalado no celular (Android/iOS) ou no desktop como aplicativo nativo.
